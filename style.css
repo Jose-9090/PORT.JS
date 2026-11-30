@@ -489,6 +489,94 @@ header {
 }
 
 /* =========================================================
+   OBJETIVOS (onde estou / onde quero chegar / como farei)
+   ========================================================= */
+.objetivos-txt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    margin: 40px 32px 20px;
+
+    font-family: var(--font);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+
+    color: var(--text);
+    text-align: center;
+}
+
+.objetivos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+
+    margin: 0 32px;
+}
+
+.objetivo-card {
+    position: relative;
+
+    background: var(--elevated);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--r-md);
+
+    padding: 22px 20px 24px;
+    overflow: hidden;
+
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.objetivo-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 2px;
+    background: var(--accent);
+
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s;
+}
+
+.objetivo-card:hover {
+    border-color: var(--border);
+    transform: translateY(-2px);
+}
+
+.objetivo-card:hover::before {
+    transform: scaleX(1);
+}
+
+.objetivo-card h3 {
+    margin: 0 0 12px;
+    padding-bottom: 12px;
+
+    border-bottom: 1px solid var(--border-muted);
+
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+
+    color: var(--accent);
+}
+
+.objetivo-card p {
+    margin: 0;
+
+    font-family: var(--font);
+    font-size: 13.5px;
+    line-height: 1.75;
+
+    color: var(--text-secondary);
+}
+
+/* =========================================================
    ÁREAS DE CONHECIMENTO
    ========================================================= */
 section {
@@ -1446,6 +1534,7 @@ body.loaded footer { animation-delay: 0.7s; }
 .text h2,
 .main-text h1,
 .areas-txt,
+.objetivos-txt,
 .conquist h1,
 .curriculo h1,
 .ppe-txt,
@@ -1582,6 +1671,16 @@ body.loaded footer { animation-delay: 0.7s; }
 
     .main-text p {
         font-size: 13.5px;
+    }
+
+    .objetivos-txt {
+        font-size: 22px;
+        margin: 30px 16px 16px;
+    }
+
+    .objetivos-grid {
+        grid-template-columns: 1fr;
+        margin: 0 16px;
     }
 
     .areas-txt {
