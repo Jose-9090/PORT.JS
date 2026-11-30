@@ -577,6 +577,59 @@ header {
 }
 
 /* =========================================================
+   OBJETIVOS (lista de metas)
+   ========================================================= */
+.metas-lista {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+
+    margin: 0 32px;
+}
+
+.meta-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+
+    padding: 18px 20px;
+
+    background: var(--elevated);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--r-md);
+
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.meta-item:hover {
+    border-color: var(--border);
+    transform: translateY(-2px);
+}
+
+.meta-num {
+    flex-shrink: 0;
+
+    padding-top: 2px;
+
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+
+    color: var(--accent);
+}
+
+.meta-item p {
+    margin: 0;
+
+    font-family: var(--font);
+    font-size: 13.5px;
+    line-height: 1.7;
+
+    color: var(--text-secondary);
+}
+
+/* =========================================================
    ÁREAS DE CONHECIMENTO
    ========================================================= */
 section {
@@ -1679,6 +1732,11 @@ body.loaded footer { animation-delay: 0.7s; }
     }
 
     .objetivos-grid {
+        grid-template-columns: 1fr;
+        margin: 0 16px;
+    }
+
+    .metas-lista {
         grid-template-columns: 1fr;
         margin: 0 16px;
     }
