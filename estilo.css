@@ -519,6 +519,40 @@ figure.destaque figcaption {
     border-color: var(--accent);
 }
 
+.btn-excluir-atividade {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 11px 0 0 6px;
+    padding: 7px 12px;
+    max-width: 100%;
+
+    background: rgba(255, 69, 58, 0.06);
+    border: 1px solid rgba(255, 69, 58, 0.22);
+    border-radius: 999px;
+
+    color: var(--danger);
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+
+    transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+
+.btn-excluir-atividade:hover {
+    color: #ffffff;
+    background: rgba(255, 69, 58, 0.22);
+    border-color: var(--danger);
+}
+
+.btn-excluir-atividade:focus-visible {
+    outline: 2px solid var(--danger);
+    outline-offset: 2px;
+}
+
 /* ===== Lightbox: ampliar atividade escolhida (melhor do eixo) ===== */
 .lightbox-destaque {
     display: none;

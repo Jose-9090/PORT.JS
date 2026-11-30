@@ -89,6 +89,7 @@ function prepararFigura(pagina, figura, eixo) {
     }
 
     if (!podeAdicionarAtividade()) return;
+    prepararBotaoExcluir(pagina, figura);
     if (figura.querySelector('.btn-destaque')) return;
 
     var botao = document.createElement('button');
@@ -294,14 +295,110 @@ async function alternarDestaque(pagina, figura) {
     aplicarDestaques(pagina);
 }
 
+// ---------- Exclusão de atividades adicionadas ----------
+
+function prepararBotaoExcluir(pagina, figura) {
+    if (!figura.classList.contains('atividade-cloud')) return;
+    if (figura.querySelector('.btn-excluir-atividade')) return;
+
+    var botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'btn-excluir-atividade';
+    botao.textContent = 'Excluir';
+    botao.setAttribute('aria-label', 'Excluir atividade ' + (figura.dataset.nome || ''));
+    botao.title = 'Excluir atividade';
+    botao.addEventListener('click', function () {
+        excluirAtividade(pagina, figura);
+    });
+    figura.appendChild(botao);
+}
+
+function caminhoImagemStorage(url) {
+    if (!url) return '';
+    try {
+        var marcador = '/object/public/' + SUPABASE_BUCKET + '/';
+        var indice = url.indexOf(marcador);
+        if (indice === -1) return '';
+        return decodeURIComponent(url.slice(indice + marcador.length).split('?')[0]);
+    } catch (err) {
+        return '';
+    }
+}
+
+async function excluirAtividade(pagina, figura) {
+    if (!podeAdicionarAtividade() || !figura) return;
+    if (!figura.classList.contains('atividade-cloud')) return;
+
+    var id = figura.dataset.id || '';
+    var nome = figura.dataset.nome || 'esta atividade';
+    var eixo = figura.dataset.eixo || '';
+
+    if (!window.confirm('Excluir a atividade "' + nome + '"?')) return;
+
+    // O destaque não pode ficar apontando para uma atividade que não existe mais.
+    if (eixo && figuraEhDestaque(figura)) {
+        var removeuDestaque = await salvarDestaque(pagina, eixo, null);
+        if (!removeuDestaque) return;
+        delete destaquesAtuais[eixo];
+        aplicarDestaques(pagina);
+    }
+
+    if (supabaseConfigurado()) {
+        if (!id) {
+            alert('Não foi possível identificar esta atividade no banco.');
+            return;
+        }
+
+        try {
+            var resultado = await supabaseClient
+                .from('atividades')
+                .delete()
+                .eq('id', Number(id));
+
+            if (resultado.error) throw resultado.error;
+        } catch (err) {
+            console.error('Erro ao excluir atividade:', err);
+            alert('Não consegui excluir a atividade: ' +
+                ((err && err.message) || 'erro desconhecido'));
+            return;
+        }
+
+        var caminho = caminhoImagemStorage(figura.dataset.imagem || '');
+        if (caminho) {
+            try {
+                var remocao = await supabaseClient.storage.from(SUPABASE_BUCKET).remove([caminho]);
+                if (remocao && remocao.error) console.error('Erro ao apagar imagem:', remocao.error);
+            } catch (err) {
+                console.error('Erro ao apagar imagem da atividade:', err);
+            }
+        }
+    } else {
+        var chave = 'atividades_' + pagina;
+        var salvos = [];
+        try {
+            salvos = JSON.parse(localStorage.getItem(chave) || '[]');
+        } catch (err) {
+            salvos = [];
+        }
+
+        salvos = salvos.filter(function (item) {
+            return String(item.id) !== String(id);
+        });
+        localStorage.setItem(chave, JSON.stringify(salvos));
+    }
+
+    figura.remove();
+}
+
 // ---------- Funções auxiliares ----------
 
-function adicionarFigura(pagina, eixo, nome, imagem) {
+function adicionarFigura(pagina, eixo, nome, imagem, id) {
     var container = document.getElementById(eixo + '-' + pagina);
     if (!container) return;
 
     var figure = document.createElement('figure');
     figure.classList.add('atividade-cloud');
+    if (id) figure.dataset.id = String(id);
 
     var img = document.createElement('img');
     img.src = imagem;
@@ -341,9 +438,15 @@ function carregarAtividadesLocal(pagina) {
 
     try {
         var atividades = JSON.parse(salvos);
+        var alterou = false;
         for (var i = 0; i < atividades.length; i++) {
-            adicionarFigura(pagina, atividades[i].eixo, atividades[i].nome, atividades[i].imagem);
+            if (!atividades[i].id) {
+                atividades[i].id = 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+                alterou = true;
+            }
+            adicionarFigura(pagina, atividades[i].eixo, atividades[i].nome, atividades[i].imagem, atividades[i].id);
         }
+        if (alterou) localStorage.setItem(chave, JSON.stringify(atividades));
     } catch (err) {
         // dados corrompidos, ignora
     }
@@ -375,14 +478,15 @@ async function carregarAtividadesSalvas(pagina) {
     try {
         var resultado = await supabaseClient
             .from('atividades')
-            .select('eixo, nome, imagem')
+            .select('id, eixo, nome, imagem')
             .eq('pagina', pagina)
             .order('created_at', { ascending: true });
 
         if (resultado.error) throw resultado.error;
 
         for (var i = 0; i < resultado.data.length; i++) {
-            adicionarFigura(pagina, resultado.data[i].eixo, resultado.data[i].nome, resultado.data[i].imagem);
+            adicionarFigura(pagina, resultado.data[i].eixo, resultado.data[i].nome,
+                resultado.data[i].imagem, resultado.data[i].id);
         }
     } catch (err) {
         console.error('Erro ao carregar do Supabase:', err.message);
@@ -412,10 +516,11 @@ async function adicionarAtividade(pagina) {
         // Se o Supabase não foi configurado, salva no dispositivo (comportamento antigo)
         var reader = new FileReader();
         reader.onload = function (e) {
-            adicionarFigura(pagina, eixo, nome, e.target.result);
+            var id = 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+            adicionarFigura(pagina, eixo, nome, e.target.result, id);
             var chave = 'atividades_' + pagina;
             var salvos = JSON.parse(localStorage.getItem(chave) || '[]');
-            salvos.push({ eixo: eixo, nome: nome, imagem: e.target.result });
+            salvos.push({ id: id, eixo: eixo, nome: nome, imagem: e.target.result });
             localStorage.setItem(chave, JSON.stringify(salvos));
             alert('Atividade salva só nesta tela. Configure o Supabase para salvar na nuvem.');
         };
@@ -546,6 +651,7 @@ function configurarLightboxDestaque() {
 
     document.addEventListener('click', function (e) {
         if (e.target.closest('.btn-destaque')) return;
+        if (e.target.closest('.btn-excluir-atividade')) return;
         var figura = e.target.closest('.container figure');
         if (!figura || !figura.classList.contains('destaque')) return;
         abrirLightboxDestaque(figura);
