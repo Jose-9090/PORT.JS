@@ -114,6 +114,29 @@
             if (navbar) navbar.classList.toggle('nav-open');
         }
 
+        function configurarFotoCurriculo() {
+            var input = document.getElementById('foto-curriculo');
+            var preview = document.getElementById('preview-curriculo');
+            if (!input || !preview) return;
+
+            input.addEventListener('change', function () {
+                var arquivo = input.files && input.files[0];
+                preview.innerHTML = '';
+                if (!arquivo || !arquivo.type || arquivo.type.indexOf('image/') !== 0) return;
+
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.alt = 'Foto do currículo anexada';
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(arquivo);
+            });
+        }
+
+        configurarFotoCurriculo();
+
         function definirModo(modo) {
             document.body.setAttribute('data-mode', modo);
             var nome = document.getElementById('psModeName');

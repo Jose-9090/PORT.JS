@@ -220,12 +220,14 @@
         <div class="curriculo">
             <h1 id="curriculo">Curriculo</h1>
             <div class="curriculo-acoes">
-                <a class="btn-curriculo" href="./img.index/curriculo.pdf" target="_blank" rel="noopener">
-                    <span class="btn-label">Abrir currículo</span>
-                    <span class="btn-sub">PDF · visualizar / baixar</span>
+                <label class="btn-curriculo" for="foto-curriculo">
+                    <span class="btn-label">Anexar foto</span>
+                    <span class="btn-sub">Imagem · JPG, PNG etc.</span>
                     <div class="accent-line"></div>
-                </a>
+                </label>
+                <input type="file" id="foto-curriculo" accept="image/*" hidden>
             </div>
+            <div id="preview-curriculo" class="preview-curriculo" aria-live="polite"></div>
         </div>
     </section>
     <section>

@@ -954,6 +954,7 @@ section {
 
     text-decoration: none;
     text-align: left;
+    cursor: pointer;
 
     transition: background 0.2s, border-color 0.2s, transform 0.2s;
 }
@@ -1001,6 +1002,27 @@ section {
 
 .btn-curriculo:hover .accent-line {
     transform: scaleX(1);
+}
+
+.preview-curriculo {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.preview-curriculo:empty {
+    display: none;
+}
+
+.preview-curriculo img {
+    max-width: min(100%, 420px);
+    max-height: 560px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: var(--r-md);
+    border: 1px solid var(--border-muted);
+    background: var(--elevated);
 }
 
 /* =========================================================
