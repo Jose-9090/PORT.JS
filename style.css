@@ -577,56 +577,35 @@ header {
 }
 
 /* =========================================================
-   OBJETIVOS (lista de metas)
+   OBJETIVOS (texto)
    ========================================================= */
-.metas-lista {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-
+.objetivos-texto {
     margin: 0 32px;
-}
-
-.meta-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-
-    padding: 18px 20px;
+    padding: 22px 24px;
 
     background: var(--elevated);
     border: 1px solid var(--border-muted);
     border-radius: var(--r-md);
-
-    transition: background 0.2s, border-color 0.2s, transform 0.2s;
 }
 
-.meta-item:hover {
-    border-color: var(--border);
-    transform: translateY(-2px);
-}
-
-.meta-num {
-    flex-shrink: 0;
-
-    padding-top: 2px;
+.objetivos-texto p {
+    margin: 0 0 14px;
 
     font-family: var(--font);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-
-    color: var(--accent);
-}
-
-.meta-item p {
-    margin: 0;
-
-    font-family: var(--font);
-    font-size: 13.5px;
-    line-height: 1.7;
+    font-size: 14.5px;
+    line-height: 1.8;
 
     color: var(--text-secondary);
+}
+
+.objetivos-texto p:last-child {
+    margin-bottom: 0;
+}
+
+.objetivos-texto strong {
+    color: var(--accent);
+    font-weight: 700;
+    margin-right: 4px;
 }
 
 /* =========================================================
@@ -1758,9 +1737,9 @@ body.loaded footer { animation-delay: 0.7s; }
         margin: 0 16px;
     }
 
-    .metas-lista {
-        grid-template-columns: 1fr;
+    .objetivos-texto {
         margin: 0 16px;
+        padding: 18px 16px;
     }
 
     .areas-txt {
